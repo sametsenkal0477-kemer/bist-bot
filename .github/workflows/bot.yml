@@ -1,0 +1,24 @@
+name: bist-bot
+on:
+  schedule:
+    - cron: "*/5 7-14 * * 1-5"
+  workflow_dispatch:
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: alarm_durumu.json
+          key: durum-${{ github.run_id }}
+          restore-keys: durum-
+      - run: python bist_destek_direnc_bot.py --bir-kez
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
